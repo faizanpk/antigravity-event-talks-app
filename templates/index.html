@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Pulse - Interactive Release Notes Explorer</title>
+    <meta name="description" content="Explore, search, filter, and track BigQuery release notes in a premium, modern dashboard.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- App Styling -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="dark-theme">
+    <!-- Background glows -->
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
+    <div class="bg-glow glow-3"></div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation (Responsive) -->
+        <aside class="app-sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-database logo-icon"></i>
+                    <span class="logo-dot"></span>
+                </div>
+                <div class="brand-text">
+                    <h1>BQ Release Pulse</h1>
+                    <p>Google Cloud BigQuery</p>
+                </div>
+            </div>
+            
+            <div class="sidebar-nav-section">
+                <h3 class="nav-title">Filters</h3>
+                
+                <!-- Search bar -->
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search releases... (Ctrl+/)" autocomplete="off">
+                    <button id="clear-search" class="clear-search-btn" title="Clear Search" style="display: none;">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Date Range Filters -->
+                <div class="filter-group">
+                    <label class="filter-label"><i class="fa-regular fa-calendar"></i> Date Range</label>
+                    <div class="date-inputs">
+                        <input type="date" id="start-date" title="Start Date">
+                        <span class="date-sep">to</span>
+                        <input type="date" id="end-date" title="End Date">
+                    </div>
+                    <button id="reset-dates" class="btn-text" style="display: none;">Reset Dates</button>
+                </div>
+
+                <!-- Bookmark Filter Toggle -->
+                <div class="bookmark-toggle-container">
+                    <button id="favorites-toggle" class="btn-toggle-favorite">
+                        <i class="fa-regular fa-star star-icon"></i>
+                        <span>Show Bookmarked Only</span>
+                        <span class="badge" id="favorites-count">0</span>
+                    </button>
+                </div>
+
+                <!-- Category Filters -->
+                <div class="filter-group">
+                    <label class="filter-label"><i class="fa-solid fa-tags"></i> Categories</label>
+                    <div class="category-pills" id="category-filters-container">
+                        <!-- Categories will be dynamically injected here -->
+                    </div>
+                </div>
+
+                <!-- Sorting Selection -->
+                <div class="filter-group">
+                    <label class="filter-label"><i class="fa-solid fa-sort"></i> Sort Order</label>
+                    <div class="sort-selector">
+                        <button id="sort-desc" class="sort-btn active" title="Newest First">
+                            <i class="fa-solid fa-arrow-down-short-wide"></i> Newest
+                        </button>
+                        <button id="sort-asc" class="sort-btn" title="Oldest First">
+                            <i class="fa-solid fa-arrow-up-wide-short"></i> Oldest
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar Footer -->
+            <div class="sidebar-footer">
+                <div class="footer-actions">
+                    <button id="export-json" class="btn btn-secondary btn-sm" title="Export as JSON">
+                        <i class="fa-solid fa-file-code"></i> JSON
+                    </button>
+                    <button id="export-csv" class="btn btn-secondary btn-sm" title="Export as CSV">
+                        <i class="fa-solid fa-file-csv"></i> CSV
+                    </button>
+                </div>
+                <div class="system-status">
+                    <span class="status-indicator online"></span>
+                    <span id="status-text">Connected</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Body -->
+        <main class="app-main">
+            <!-- App Header -->
+            <header class="app-header">
+                <div class="header-welcome">
+                    <h2>Dashboard</h2>
+                    <p class="text-secondary" id="feed-info">Fetching BigQuery releases...</p>
+                </div>
+                
+                <div class="header-actions">
+                    <div class="last-sync-container">
+                        <span class="last-sync-label">Last Sync:</span>
+                        <span id="last-updated-time" class="last-sync-time">--:--:--</span>
+                    </div>
+                    <button id="refresh-btn" class="btn btn-primary" title="Force Refetch XML Feed">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                        <span>Sync Feed</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Metrics / Stats Section -->
+            <section class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-icon features-icon">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <div class="metric-info">
+                        <h4 id="stat-features">0</h4>
+                        <p>Features</p>
+                    </div>
+                    <div class="metric-glow"></div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon announcements-icon">
+                        <i class="fa-solid fa-bullhorn"></i>
+                    </div>
+                    <div class="metric-info">
+                        <h4 id="stat-announcements">0</h4>
+                        <p>Announcements</p>
+                    </div>
+                    <div class="metric-glow"></div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon issues-icon">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div class="metric-info">
+                        <h4 id="stat-issues">0</h4>
+                        <p>Issues & Fixes</p>
+                    </div>
+                    <div class="metric-glow"></div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon total-icon">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <div class="metric-info">
+                        <h4 id="stat-total">0</h4>
+                        <p>Total Items</p>
+                    </div>
+                    <div class="metric-glow"></div>
+                </div>
+            </section>
+
+            <!-- Content Workspace: Timeline and Detail Panel -->
+            <div class="workspace-grid">
+                <!-- Timeline/List Column -->
+                <section class="timeline-column">
+                    <div class="column-header">
+                        <h3>Release Feed</h3>
+                        <span class="results-badge" id="results-count">0 items</span>
+                    </div>
+
+                    <!-- Loader View -->
+                    <div id="timeline-loader" class="timeline-loader">
+                        <div class="skeleton-card">
+                            <div class="skeleton-header">
+                                <div class="skeleton-badge"></div>
+                                <div class="skeleton-date"></div>
+                            </div>
+                            <div class="skeleton-body"></div>
+                        </div>
+                        <div class="skeleton-card">
+                            <div class="skeleton-header">
+                                <div class="skeleton-badge"></div>
+                                <div class="skeleton-date"></div>
+                            </div>
+                            <div class="skeleton-body"></div>
+                        </div>
+                        <div class="skeleton-card">
+                            <div class="skeleton-header">
+                                <div class="skeleton-badge"></div>
+                                <div class="skeleton-date"></div>
+                            </div>
+                            <div class="skeleton-body"></div>
+                        </div>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="timeline-empty" class="timeline-empty" style="display: none;">
+                        <div class="empty-illustration">
+                            <i class="fa-regular fa-folder-open"></i>
+                        </div>
+                        <h4>No releases found</h4>
+                        <p>Try adjusting your filters or search keywords.</p>
+                        <button id="clear-filters-btn" class="btn btn-secondary">Clear All Filters</button>
+                    </div>
+
+                    <!-- Actual Timeline Container -->
+                    <div class="timeline-container" id="timeline-container">
+                        <div class="timeline-line"></div>
+                        <div class="timeline-items" id="timeline-items">
+                            <!-- Timeline release cards dynamically inserted here -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Detail Panel Column -->
+                <section class="detail-column">
+                    <div class="detail-panel-container">
+                        <div class="detail-card glass" id="detail-card">
+                            <!-- Welcome/Placeholder State -->
+                            <div id="detail-placeholder" class="detail-placeholder">
+                                <div class="pulse-icon">
+                                    <i class="fa-solid fa-cube"></i>
+                                </div>
+                                <h3>No Release Selected</h3>
+                                <p>Select an item from the release feed to read the full updates, view documentation links, and copy shares.</p>
+                            </div>
+
+                            <!-- Active Detail View (hidden initially) -->
+                            <div id="detail-active-view" class="detail-active-view" style="display: none;">
+                                <header class="detail-header">
+                                    <div class="detail-meta">
+                                        <span class="badge" id="detail-category-badge">Category</span>
+                                        <span class="detail-date" id="detail-pub-date">June 15, 2026</span>
+                                    </div>
+                                    <div class="detail-actions">
+                                        <button id="detail-star-btn" class="action-btn" title="Bookmark Release">
+                                            <i class="fa-regular fa-star"></i>
+                                        </button>
+                                        <button id="detail-share-btn" class="action-btn" title="Copy Deep Link">
+                                            <i class="fa-regular fa-copy"></i>
+                                        </button>
+                                        <a id="detail-official-link" href="#" target="_blank" class="action-btn" title="Open Official Release Page">
+                                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                        </a>
+                                    </div>
+                                </header>
+                                
+                                <div class="detail-divider"></div>
+                                
+                                <div class="detail-content-wrapper markdown-body" id="detail-content">
+                                    <!-- Dynamic HTML content goes here -->
+                                </div>
+
+                                <footer class="detail-footer">
+                                    <div class="detail-id-stamp">
+                                        <span>Item ID:</span> <code id="detail-item-id">item-0-0</code>
+                                    </div>
+                                    <button id="detail-copy-text-btn" class="btn btn-secondary btn-sm">
+                                        <i class="fa-regular fa-file-lines"></i> Copy Raw Text
+                                    </button>
+                                </footer>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- App JavaScript -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
