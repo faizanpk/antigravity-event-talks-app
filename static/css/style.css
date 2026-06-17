@@ -63,6 +63,94 @@
     --transition-slow: 0.5s ease;
 }
 
+/* --- Light Mode CSS Override Variables --- */
+body.light-theme {
+    --bg-main: #f8fafc;
+    --bg-surface: #ffffff;
+    --bg-surface-elevated: #f1f5f9;
+    --border-color: rgba(15, 23, 42, 0.08);
+    --border-hover: rgba(2, 132, 199, 0.25);
+    
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-tertiary: #94a3b8;
+    
+    --primary: #0284c7;
+    --primary-glow: rgba(2, 132, 199, 0.15);
+    --secondary: #4f46e5;
+    --secondary-glow: rgba(79, 70, 229, 0.15);
+
+    --color-feature-bg: rgba(16, 185, 129, 0.08);
+    --color-announcement-bg: rgba(139, 92, 246, 0.08);
+    --color-issue-bg: rgba(239, 68, 68, 0.08);
+    --color-deprecated-bg: rgba(249, 115, 22, 0.08);
+    --color-changed-bg: rgba(236, 72, 153, 0.08);
+    --color-fixed-bg: rgba(59, 130, 246, 0.08);
+    --color-general-bg: rgba(100, 116, 139, 0.08);
+}
+
+/* Light Theme Component Overrides */
+body.light-theme {
+    scrollbar-color: rgba(15, 23, 42, 0.15) transparent;
+}
+
+body.light-theme .bg-glow {
+    opacity: 0.04;
+}
+
+body.light-theme .app-sidebar {
+    background-color: rgba(255, 255, 255, 0.85);
+}
+
+body.light-theme .brand-text h1 {
+    background: linear-gradient(120deg, #0f172a 40%, #334155 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+body.light-theme .release-card {
+    background-color: rgba(255, 255, 255, 0.6);
+}
+
+body.light-theme .release-card:hover {
+    background-color: rgba(241, 245, 249, 0.8);
+}
+
+body.light-theme .release-card.selected {
+    background-color: rgba(2, 132, 199, 0.04);
+}
+
+body.light-theme .detail-card {
+    background-color: rgba(255, 255, 255, 0.5);
+}
+
+body.light-theme .card-btn:hover,
+body.light-theme .action-btn:hover {
+    background-color: rgba(15, 23, 42, 0.05);
+}
+
+body.light-theme .date-inputs input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: none;
+}
+
+body.light-theme .markdown-body code {
+    background-color: rgba(15, 23, 42, 0.05);
+    color: var(--secondary);
+}
+
+body.light-theme .markdown-body strong {
+    color: #0f172a;
+}
+
+body.light-theme ::-webkit-scrollbar-thumb {
+    background: rgba(15, 23, 42, 0.15);
+}
+
+body.light-theme ::-webkit-scrollbar-thumb:hover {
+    background: rgba(15, 23, 42, 0.25);
+}
+
+
 /* --- Document Settings --- */
 * {
     margin: 0;

@@ -35,6 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const sortAscBtn = document.getElementById('sort-asc');
     
     const refreshBtn = document.getElementById('refresh-btn');
+    const themeToggleBtn = document.getElementById('theme-toggle');
     const lastUpdatedTime = document.getElementById('last-updated-time');
     const feedInfo = document.getElementById('feed-info');
     
@@ -736,7 +737,33 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // --- Theme Management ---
+    function initTheme() {
+        const savedTheme = localStorage.getItem('bq_release_theme') || 'dark';
+        applyTheme(savedTheme);
+    }
+
+    function applyTheme(theme) {
+        if (theme === 'light') {
+            document.body.classList.add('light-theme');
+            themeToggleBtn.innerHTML = '<i class="fa-solid fa-moon"></i>';
+            themeToggleBtn.title = 'Switch to Dark Theme';
+        } else {
+            document.body.classList.remove('light-theme');
+            themeToggleBtn.innerHTML = '<i class="fa-solid fa-sun"></i>';
+            themeToggleBtn.title = 'Switch to Light Theme';
+        }
+        localStorage.setItem('bq_release_theme', theme);
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+        const isCurrentlyLight = document.body.classList.contains('light-theme');
+        applyTheme(isCurrentlyLight ? 'dark' : 'light');
+        showToast(`${isCurrentlyLight ? 'Dark' : 'Light'} theme applied!`, 'success');
+    });
+
     // --- Init ---
+    initTheme();
     updateFavoritesBadge();
     fetchReleaseNotes(false); // First fetch (uses server cache if fresh)
 });
