@@ -419,11 +419,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="card-header">
                         <span class="badge ${categoryClass}">${item.category}</span>
                         <div class="card-actions">
+                            <button class="card-btn copy-card-btn" title="Copy Note Content">
+                                <i class="fa-regular fa-clipboard"></i>
+                            </button>
                             <button class="card-btn fav-btn ${isFavorite ? 'active-favorite' : ''}" title="Bookmark">
                                 <i class="${isFavorite ? 'fa-solid' : 'fa-regular'} fa-star"></i>
                             </button>
                             <button class="card-btn share-btn" title="Copy Deep Link">
-                                <i class="fa-regular fa-copy"></i>
+                                <i class="fa-solid fa-link"></i>
                             </button>
                         </div>
                     </div>
@@ -443,6 +446,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 card.addEventListener('click', (e) => {
                     if (e.target.closest('.card-actions')) return;
                     selectRelease(item.id);
+                });
+
+                // Copy Content action trigger
+                card.querySelector('.copy-card-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const plainText = `[${item.date}] [${item.category}]\n\n${stripHtml(item.content)}\n\nRead more: ${item.link}`;
+                    navigator.clipboard.writeText(plainText)
+                        .then(() => showToast('Note content copied!', 'success'))
+                        .catch(() => showToast('Failed to copy content', 'error'));
                 });
 
                 // Favorite action trigger
