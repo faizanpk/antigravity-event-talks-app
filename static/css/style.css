@@ -875,7 +875,12 @@ body {
     align-items: center;
     gap: 12px;
     margin-bottom: 12px;
-    position: relative;
+    position: sticky;
+    top: 0;
+    background-color: var(--bg-main);
+    padding: 6px 0;
+    z-index: 2;
+    transition: var(--transition-fast);
 }
 
 .timeline-dot {
@@ -895,9 +900,33 @@ body {
     color: var(--primary);
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    background-color: var(--bg-main);
     padding-right: 8px;
 }
+
+/* --- Read/Unread Indicators --- */
+.unread-dot {
+    width: 6px;
+    height: 6px;
+    background-color: var(--primary);
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 6px;
+    box-shadow: 0 0 6px var(--primary);
+    animation: pulse-unread 2s infinite;
+}
+
+@keyframes pulse-unread {
+    0% { transform: scale(0.9); opacity: 0.6; }
+    50% { transform: scale(1.1); opacity: 1; }
+    100% { transform: scale(0.9); opacity: 0.6; }
+}
+
+/* --- Search Term Highlighting --- */
+.search-term-highlight {
+    color: var(--primary);
+    font-weight: 600;
+}
+
 
 .timeline-date-group.active .timeline-dot {
     background-color: var(--primary);

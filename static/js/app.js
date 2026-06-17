@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let filteredReleases = [];
     let activeCategories = new Set();
     let favoriteIds = new Set(JSON.parse(localStorage.getItem('bq_release_bookmarks') || '[]'));
+    let readIds = new Set(JSON.parse(localStorage.getItem('bq_release_read') || '[]'));
     
     let selectedId = null;
     let sortOrder = 'desc'; // 'desc' = newest first, 'asc' = oldest first
@@ -45,6 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const statTotal = document.getElementById('stat-total');
     const resultsCount = document.getElementById('results-count');
     const clearFiltersBtn = document.getElementById('clear-filters-btn');
+    const markAllReadBtn = document.getElementById('mark-all-read-btn');
     
     // Detail Panel Elements
     const detailCard = document.getElementById('detail-card');
@@ -101,6 +103,28 @@ document.addEventListener('DOMContentLoaded', () => {
         const tempDiv = document.createElement('div');
         tempDiv.innerHTML = html;
         return tempDiv.textContent || tempDiv.innerText || "";
+    }
+
+    // --- Utility: Escape HTML characters for rendering user inputs safely ---
+    function escapeHtml(text) {
+        return text
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    // --- Read/Unread State Management ---
+    function markAsRead(id) {
+        if (!id || readIds.has(id)) return;
+        readIds.add(id);
+        localStorage.setItem('bq_release_read', JSON.stringify([...readIds]));
+        const card = document.getElementById(`card-${id}`);
+        if (card) {
+            const dot = card.querySelector('.unread-dot');
+            if (dot) dot.remove();
+        }
     }
 
     // --- Utility: Helper to escape RegEx characters ---
@@ -281,6 +305,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const release = allReleases.find(item => item.id === id);
         if (!release) return;
 
+        // Mark this update as read
+        markAsRead(id);
+
         // Display Active View
         detailPlaceholder.style.display = 'none';
         detailActiveView.style.display = 'flex';
@@ -350,16 +377,26 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderTimeline() {
         timelineItems.innerHTML = '';
         
+        const query = searchInput.value.trim();
         if (filteredReleases.length === 0) {
             timelineContainer.style.display = 'none';
             timelineEmpty.style.display = 'flex';
-            resultsCount.textContent = '0 items';
+            if (query) {
+                resultsCount.innerHTML = `0 results for <span class="search-term-highlight">"${escapeHtml(query)}"</span>`;
+            } else {
+                resultsCount.textContent = '0 items';
+            }
             return;
         }
 
         timelineContainer.style.display = 'block';
         timelineEmpty.style.display = 'none';
-        resultsCount.textContent = `${filteredReleases.length} item${filteredReleases.length > 1 ? 's' : ''}`;
+        
+        if (query) {
+            resultsCount.innerHTML = `Showing ${filteredReleases.length} result${filteredReleases.length !== 1 ? 's' : ''} for <span class="search-term-highlight">"${escapeHtml(query)}"</span>`;
+        } else {
+            resultsCount.textContent = `${filteredReleases.length} item${filteredReleases.length !== 1 ? 's' : ''}`;
+        }
 
         // Group filtered items by Date string (e.g. "June 16, 2026")
         const dateGroups = {};
@@ -409,6 +446,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 card.className = `release-card ${item.id === selectedId ? 'selected' : ''}`;
                 
                 const isFavorite = favoriteIds.has(item.id);
+                const isRead = readIds.has(item.id);
                 const categoryClass = getCategoryClass(item.category);
                 
                 // Get clean plain text snippet for preview
@@ -418,7 +456,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Build Card DOM
                 card.innerHTML = `
                     <div class="card-header">
-                        <span class="badge ${categoryClass}">${item.category}</span>
+                        <span class="badge ${categoryClass}">
+                            ${!isRead ? '<span class="unread-dot" title="Unread Update"></span>' : ''}
+                            ${item.category}
+                        </span>
                         <div class="card-actions">
                             <button class="card-btn copy-card-btn" title="Copy Note Content">
                                 <i class="fa-regular fa-clipboard"></i>
@@ -586,6 +627,24 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     clearFiltersBtn.addEventListener('click', clearAllFilters);
+
+    markAllReadBtn.addEventListener('click', () => {
+        if (filteredReleases.length === 0) return;
+        let newlyMarked = false;
+        filteredReleases.forEach(item => {
+            if (!readIds.has(item.id)) {
+                readIds.add(item.id);
+                newlyMarked = true;
+            }
+        });
+        if (newlyMarked) {
+            localStorage.setItem('bq_release_read', JSON.stringify([...readIds]));
+            renderTimeline();
+            showToast('All current updates marked as read', 'success');
+        } else {
+            showToast('All updates are already marked as read', 'info');
+        }
+    });
     
     function clearAllFilters() {
         searchInput.value = '';
